@@ -14,6 +14,8 @@ from extract_utils_qti.module import ExtractUtilsQTIModule, QTIComponentType
 blob_fixups: blob_fixups_user_type = {
     'system/framework/QXPerformance.jar': blob_fixup_qti()
         .zipalign(),
+    'system_ext/etc/init/perfservice.rc': blob_fixup_qti()
+        .regex_replace(r'\non property:ro\.vendor\.qti\.per_boot_created=1\n(    [^\n]*\n)*', ''),
 }  # fmt: skip
 
 module = ExtractUtilsQTIModule(
