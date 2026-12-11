@@ -1,3 +1,7 @@
 
 # The legacy vndbinder name must not use the modern QMS binder service type.
 type vendor_qms_vndservice, vndservice_manager_type;
+
+# QMS registers IQmsService on vndservicemanager
+vndbinder_use(vendor_qms)
+add_service(vendor_qms, vendor_qms_vndservice)
