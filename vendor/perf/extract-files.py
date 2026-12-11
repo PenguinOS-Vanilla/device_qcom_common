@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+from extract_utils.fixups_blob import blob_fixup, blob_fixups_user_type
 from extract_utils.fixups_lib import (
     lib_fixup_remove,
     lib_fixups,
@@ -32,9 +33,15 @@ lib_fixups: lib_fixups_user_type = {
     'libthermalclient': lib_fixup_remove,
 }
 
+blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/init/vendor.qti.hardware.perf2-hal-service.rc': blob_fixup()
+        .regex_replace(r'interface aidl vendor\.qti\.hardware\.perf2\n', 'interface aidl vendor.qti.hardware.perf2.IPerf/default\n'),
+}  # fmt: skip
+
 module = ExtractUtilsQTIModule(
     'perf',
     QTIComponentType.VENDOR,
+    blob_fixups=blob_fixups,
     namespace_imports=namespace_imports,
     lib_fixups=lib_fixups,
 )
