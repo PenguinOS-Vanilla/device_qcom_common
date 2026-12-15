@@ -33,6 +33,27 @@ echo 1 > /sys/devices/system/cpu/cpu7/core_ctl/task_thres
 # plus misfit tasks on silver cores) to trigger assitance from gold+.
 echo 1 > /sys/devices/system/cpu/cpu7/core_ctl/nr_prev_assist_thresh
 
+# 6.6 WALT drops nr_prev_assist_thresh (the write above is for 5.10) and keeps
+# core_ctl uninitialized until every cluster has its nr_run/assist masks.
+echo 0x0F > /sys/devices/system/cpu/cpu0/core_ctl/nrrun_cpu_mask
+echo 0x00 > /sys/devices/system/cpu/cpu0/core_ctl/nrrun_cpu_misfit_mask
+echo 0x00 > /sys/devices/system/cpu/cpu0/core_ctl/assist_cpu_mask
+echo 0x00 > /sys/devices/system/cpu/cpu0/core_ctl/assist_cpu_misfit_mask
+
+echo 0x70 > /sys/devices/system/cpu/cpu4/core_ctl/nrrun_cpu_mask
+echo 0x0F > /sys/devices/system/cpu/cpu4/core_ctl/nrrun_cpu_misfit_mask
+echo 0x00 > /sys/devices/system/cpu/cpu4/core_ctl/assist_cpu_mask
+echo 0x00 > /sys/devices/system/cpu/cpu4/core_ctl/assist_cpu_misfit_mask
+
+echo 0x80 > /sys/devices/system/cpu/cpu7/core_ctl/nrrun_cpu_mask
+echo 0x70 > /sys/devices/system/cpu/cpu7/core_ctl/nrrun_cpu_misfit_mask
+echo 0x70 > /sys/devices/system/cpu/cpu7/core_ctl/assist_cpu_mask
+echo 0x0F > /sys/devices/system/cpu/cpu7/core_ctl/assist_cpu_misfit_mask
+
+# 6.6 WALT defaults core_ctl to disabled on every cluster; keep it explicit.
+echo 0 > /sys/devices/system/cpu/cpu4/core_ctl/enable
+echo 0 > /sys/devices/system/cpu/cpu7/core_ctl/enable
+
 # Disable Core control on silver
 echo 0 > /sys/devices/system/cpu/cpu0/core_ctl/enable
 
@@ -163,6 +184,9 @@ for ddrprime in $bus_dcvs/DDR/*prime
 do
 	echo 25 > $ddrprime/freq_scale_pct
 	echo 1881 > $ddrprime/freq_scale_limit_mhz
+	# 6.6 splits the limit into floor/ceil (both default 5000, i.e. disabled)
+	echo 0 > $ddrprime/freq_scale_floor_mhz
+	echo 1881 > $ddrprime/freq_scale_ceil_mhz
 done
 
 for qosgold in $bus_dcvs/DDRQOS/*gold
